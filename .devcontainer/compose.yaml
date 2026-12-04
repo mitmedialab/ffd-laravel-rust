@@ -1,0 +1,37 @@
+# The devcontainer (app) with a PostgreSQL and a Valkey beside it.
+# From the app container they are the hosts `db` and `valkey`.
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/base:ubuntu-24.04
+    command: sleep infinity
+    volumes:
+      # desolate mounts its own /workspaces over this one; plain Dev Containers uses it.
+      - ../..:/workspaces:cached
+    depends_on:
+      db:
+        condition: service_healthy
+      valkey:
+        condition: service_started
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: laravel
+      POSTGRES_PASSWORD: laravel
+      POSTGRES_DB: laravel
+    volumes:
+      # A named volume, on the VM's disk: Postgres cannot keep its data on /workspaces.
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U laravel -d laravel"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+
+volumes:
+  pgdata: {}

@@ -1,0 +1,7 @@
+# Rust and Node build output, wherever an app lands
+target/
+node_modules/
+
+# environment files hold connection strings; .env.example is the one to commit
+.env
+.env.orig

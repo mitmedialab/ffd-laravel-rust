@@ -1,0 +1,41 @@
+{
+  "name": "explore-laravel-rust",
+  "dockerComposeFile": ["compose.yaml"],
+  "service": "app",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "vscode",
+  "features": {
+    // Laravel for Rust asks for Rust 1.99 or later, and Node LTS for the front end.
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "latest",
+      "profile": "default"
+    },
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  },
+  // Installs the Laravel CLI (laravel.com/install.sh) and a few system packages.
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  // 8000 is `laravel dev`. Under desolate anything that listens is forwarded anyway.
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "laravel dev" }
+  },
+  "customizations": {
+    // A full-stack Rust framework is a big first compile.
+    "desolate": { "cpus": 4, "memory": "8g", "disk": "30g" },
+    "vscode": {
+      "extensions": [
+        "rust-lang.rust-analyzer",
+        "tamasfe.even-better-toml",
+        "vadimcn.vscode-lldb",
+        "anthropic.claude-code"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "[rust]": { "editor.defaultFormatter": "rust-lang.rust-analyzer" },
+        "rust-analyzer.check.command": "clippy"
+      }
+    }
+  }
+}
